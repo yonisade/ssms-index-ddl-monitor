@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a new column, option or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: What would you like?
+      description: The column, option or behavior you'd like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: The situation where you'd use it, for example during nightly index maintenance.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How do you do it today?
+      description: Optional. A query or tool you use now instead.
+    validations:
+      required: false

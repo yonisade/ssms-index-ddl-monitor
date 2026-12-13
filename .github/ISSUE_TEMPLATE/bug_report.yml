@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in Index DDL Monitor doesn't work or shows the wrong value
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please don't paste anything confidential: server names, logins, host names and statement text can usually be replaced with placeholders.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did the monitor show or do?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The index operation you ran (for example `ALTER INDEX ... REBUILD WITH (ONLINE = OFF)`) and what you clicked.
+      placeholder: |
+        1. Connect to ...
+        2. Run ...
+        3. Open Tools > Index DDL Monitor
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: Shown in the About dialog (for example 1.0).
+    validations:
+      required: true
+  - type: input
+    id: ssms-version
+    attributes:
+      label: SSMS version
+      description: Help > About in SSMS (for example 22.1).
+    validations:
+      required: true
+  - type: input
+    id: sql-version
+    attributes:
+      label: SQL Server version and edition
+      description: The result of `SELECT @@VERSION`, or for example "SQL Server 2022 CU14, Enterprise".
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or error message
+      description: Optional. Drag an image here, or paste the error text.
+    validations:
+      required: false
