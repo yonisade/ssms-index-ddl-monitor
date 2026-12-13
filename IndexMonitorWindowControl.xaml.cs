@@ -1303,7 +1303,7 @@ WHERE l.resource_type = 'OBJECT'
                     else
                     {
                         operation.Unique = "Unknown";
-                        operation.UniqueDetails = "Can't be read while this offline rebuild locks the table's metadata.";
+                        operation.UniqueDetails = "Couldn't be read from the database's catalog, so the index type comes from the operation's plan, which doesn't say whether the index is unique.";
                     }
                 }
 
@@ -1332,17 +1332,23 @@ WHERE l.resource_type = 'OBJECT'
             {
                 try
                 {
-                    var table = string.Join(".", operation.TableName.Split('.').Select(QuoteName));
-                    var objectName = database + "." + (table.Contains(".") ? table : "." + table);
+                    // Find the table by name through sys.objects rather than OBJECT_ID(): during an offline rebuild of a
+                    // clustered index OBJECT_ID() waits for the operation's schema lock, but these catalog views,
+                    // read uncommitted, still answer.
+                    var parts = operation.TableName.Split('.');
+                    var tableName = parts[parts.Length - 1].Replace("'", "''");
+                    var schemaFilter = parts.Length > 1 ? "s.name = N'" + parts[parts.Length - 2].Replace("'", "''") + "' AND " : string.Empty;
                     var filter = tableRebuild
                         ? "i.index_id IN (0, 1)"
                         : "i.name = N'" + operation.IndexName.Replace("'", "''") + "'";
                     var data = connection.ExecuteWithResults(NoWaiting + @"
 SELECT TOP (1) i.type_desc AS TypeDesc, i.is_unique AS IsUnique
 FROM " + database + @".sys.indexes AS i
-WHERE i.object_id = OBJECT_ID(N'" + objectName.Replace("'", "''") + @"')
+JOIN " + database + @".sys.objects AS o ON o.object_id = i.object_id
+JOIN " + database + @".sys.schemas AS s ON s.schema_id = o.schema_id
+WHERE " + schemaFilter + "o.name = N'" + tableName + @"' AND o.type IN ('U', 'V')
   AND " + filter + @"
-ORDER BY i.index_id;");
+ORDER BY CASE WHEN s.name = N'dbo' THEN 0 ELSE 1 END, i.index_id;");
                     if (data.Tables.Count > 0 && data.Tables[0].Rows.Count > 0)
                     {
                         var row = data.Tables[0].Rows[0];
@@ -1353,9 +1359,8 @@ ORDER BY i.index_id;");
                 }
                 catch
                 {
-                    // Locked: an offline rebuild of a clustered index locks the table's metadata until it finishes.
-                    // The operation's own plan names the index and its kind without taking locks; if that fails too,
-                    // look again on the next refresh.
+                    // Couldn't read the catalog (locked or not visible). The operation's own plan names the index and
+                    // its kind without taking locks; if that fails too, look again on the next refresh.
                     metadata.IndexType = ReadIndexKindFromPlan(connection, operation, tableRebuild);
                     metadata.Retry = string.IsNullOrEmpty(metadata.IndexType);
                 }
