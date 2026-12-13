@@ -1260,6 +1260,9 @@ WHERE l.resource_type = 'OBJECT'
             public string IndexType { get; set; }
             public string ElevateOnline { get; set; }
             public string ElevateResumable { get; set; }
+
+            /// <summary>True when a lookup failed, usually because the operation briefly locks the index's metadata as it starts.</summary>
+            public bool Retry { get; set; }
         }
 
         /// <summary>Metadata per running operation (server, SPID, start time): read once, not on every refresh.</summary>
@@ -1279,6 +1282,11 @@ WHERE l.resource_type = 'OBJECT'
                 var key = server + "|" + operation.Spid.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + operation.StartTime.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 current.Add(key);
                 var metadata = MetadataCache.GetOrAdd(key, _ => ReadIndexMetadata(connection, operation));
+                if (metadata.Retry)
+                {
+                    // Don't keep a failed lookup for the whole operation: try again on the next refresh.
+                    MetadataCache.TryRemove(key, out _);
+                }
 
                 if (operation.IndexType.Length == 0 && !string.IsNullOrEmpty(metadata.IndexType))
                 {
@@ -1330,7 +1338,9 @@ ORDER BY i.index_id;");
                 }
                 catch
                 {
-                    // Locked or not visible: the Index Type stays empty.
+                    // Locked (an offline rebuild locks the metadata for about a second as it starts) or not visible:
+                    // the Index Type stays empty for now and is looked up again on the next refresh.
+                    metadata.Retry = true;
                 }
             }
 
