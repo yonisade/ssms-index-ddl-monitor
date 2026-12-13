@@ -53,6 +53,10 @@ This tool only reads. It runs `SELECT` queries against SQL Server's dynamic mana
 
 This software is provided "as is", without warranty of any kind, and you use it at your own risk. The author is not liable for any damage, data loss, downtime or other harm arising from its use. See sections 15 and 16 of the [license](LICENSE.txt).
 
+## Feedback
+
+Found a bug, or missing something? Please [open an issue](https://github.com/yonisade/ssms-index-ddl-monitor/issues) on GitHub. Include your SSMS and SQL Server versions, and what the monitor showed.
+
 ## License
 
 Copyright (C) 2026 Yoni Sade.
