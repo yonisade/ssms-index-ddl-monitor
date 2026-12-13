@@ -64,4 +64,4 @@ You may use it free of charge for any purpose, including at work. If you share i
 
 ## Release history
 
-- **1.0** (2026-12-12): Initial release. Monitors index builds, rebuilds and reorganizes on every server connected in Object Explorer.
+- **1.0** (2026-12-13): Initial release. Monitors index builds, rebuilds and reorganizes on every server connected in Object Explorer.

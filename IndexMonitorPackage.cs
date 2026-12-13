@@ -25,7 +25,7 @@ namespace IndexDDLMonitor
         public const string AuthorUrl = "https://linkedin.com/in/yonisade";
 
         /// <summary>Release date of this version; keep in step with the README's release history.</summary>
-        public const string ReleaseDate = "2026-12-12";
+        public const string ReleaseDate = "2026-12-13";
     }
 
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]

@@ -116,7 +116,8 @@ namespace IndexDDLMonitor
             string text;
             try
             {
-                text = File.ReadAllText(path);
+                // The README is written for GitHub; drop HTML image tags, which are noise as plain text.
+                text = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), @"<img\b[^>]*>\s*", string.Empty);
             }
             catch (Exception ex)
             {
