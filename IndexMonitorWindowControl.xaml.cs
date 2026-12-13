@@ -751,6 +751,7 @@ ORDER BY r.start_time;";
                 LogUsed = row.IsNull("LogBytesUsed") ? string.Empty : FormatBytes(Convert.ToInt64(row["LogBytesUsed"])),
             };
 
+            SetUnique(operation, operation.IndexType);
             ApplyOnlineAndResumable(operation, null, null);
             return operation;
         }
@@ -1259,6 +1260,9 @@ WHERE l.resource_type = 'OBJECT'
         {
             public string IndexType { get; set; }
             public string ElevateOnline { get; set; }
+
+            /// <summary>Whether the index is unique, from sys.indexes; null when only the plan could be read.</summary>
+            public bool? IsUnique { get; set; }
             public string ElevateResumable { get; set; }
 
             /// <summary>True when a lookup failed, usually because the operation briefly locks the index's metadata as it starts.</summary>
@@ -1291,6 +1295,16 @@ WHERE l.resource_type = 'OBJECT'
                 if (operation.IndexType.Length == 0 && !string.IsNullOrEmpty(metadata.IndexType))
                 {
                     operation.IndexType = metadata.IndexType;
+                    if (metadata.IsUnique.HasValue)
+                    {
+                        operation.Unique = metadata.IsUnique.Value ? "Yes" : "No";
+                        operation.UniqueDetails = null;
+                    }
+                    else
+                    {
+                        operation.Unique = "Unknown";
+                        operation.UniqueDetails = "Can't be read while this offline rebuild locks the table's metadata.";
+                    }
                 }
 
                 ApplyOnlineAndResumable(operation, metadata.ElevateOnline, metadata.ElevateResumable);
@@ -1333,7 +1347,8 @@ ORDER BY i.index_id;");
                     {
                         var row = data.Tables[0].Rows[0];
                         var type = ToTitleCase(((string)row["TypeDesc"]).Replace("_", " "));
-                        metadata.IndexType = (Convert.ToBoolean(row["IsUnique"]) ? "Unique " : string.Empty) + type;
+                        metadata.IndexType = type;
+                        metadata.IsUnique = Convert.ToBoolean(row["IsUnique"]);
                     }
                 }
                 catch
@@ -1434,6 +1449,21 @@ WHERE c.name IN (N'ELEVATE_ONLINE', N'ELEVATE_RESUMABLE');");
             {
                 return string.Empty;
             }
+        }
+
+        /// <summary>Moves "Unique" from the index type the statement describes into the Unique column.</summary>
+        private static void SetUnique(IndexOperation operation, string statementType)
+        {
+            if (string.IsNullOrEmpty(statementType) || statementType == "All")
+            {
+                // Not described by the statement (looked up later), or several indexes at once.
+                operation.Unique = string.Empty;
+                return;
+            }
+
+            var unique = statementType.StartsWith("Unique ", StringComparison.Ordinal);
+            operation.Unique = unique ? "Yes" : "No";
+            operation.IndexType = unique ? statementType.Substring("Unique ".Length) : statementType;
         }
 
         private static string ReadPlanXml(ServerConnection connection, string query)
@@ -2441,6 +2471,8 @@ WHERE r.session_id = " + spid.ToString(System.Globalization.CultureInfo.Invarian
         public string OnlineDetails { get; set; }
         public string Operation { get; set; }
         public string IndexType { get; set; }
+        public string Unique { get; set; }
+        public string UniqueDetails { get; set; }
         public string Resumable { get; set; }
         public string ResumableDetails { get; set; }
         public string Partition { get; set; }

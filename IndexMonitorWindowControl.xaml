@@ -139,6 +139,13 @@
                 <DataGridTextColumn Header="Remaining" Binding="{Binding EstimatedRemainingTime}" Width="Auto" />
                 <DataGridTextColumn x:Name="EstimatedEndColumn" Header="Estimated End" Binding="{Binding EstimatedEndTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="Auto" />
                 <DataGridTextColumn Header="Index Type" Binding="{Binding IndexType}" Width="Auto" />
+                <DataGridTextColumn Header="Unique" Binding="{Binding Unique}" Width="Auto">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="ToolTip" Value="{Binding UniqueDetails}" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
                 <DataGridTextColumn Header="Online" Binding="{Binding Online}" Width="Auto">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">

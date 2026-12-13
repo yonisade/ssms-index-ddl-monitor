@@ -13,7 +13,7 @@ Each row is one running index operation. The columns are:
 | Group | Columns |
 | --- | --- |
 | Where | Server, Database, Table Name, Index Name |
-| What | Operation (Create, Recreate, Rebuild, Rebuild Table, Reorganize, Resume, Add Primary Key, Add Unique Constraint, Add Index), Index Type |
+| What | Operation (Create, Recreate, Rebuild, Rebuild Table, Reorganize, Resume, Add Primary Key, Add Unique Constraint, Add Index), Index Type, Unique |
 | Progress | Progress bar, Started, Elapsed, Remaining, Estimated End |
 | Options | Online, Resumable, Partition, Options (`SORT_IN_TEMPDB`, `MAXDOP`, `FILLFACTOR`, `DATA_COMPRESSION` and other `WITH` options found in the statement) |
 | Work | Current Step, Rows Processed, Estimated Rows, Log Used (transaction log used by the operation so far), DOP |
