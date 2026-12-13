@@ -6,7 +6,7 @@ Developed with the help of [Claude Code](https://claude.com/claude-code), Anthro
 
 This SSMS tool window monitors active index builds, rebuilds and reorganizes (`CREATE INDEX`, `ALTER INDEX ... REBUILD` / `REORGANIZE`, and `ALTER TABLE` statements that add or rebuild indexes). Open it from **Tools > Index DDL Monitor**. It has no connection form of its own: it monitors every SQL Server instance you are connected to in **Object Explorer**, using the same sign-in, and picks up connections you add or close on the next refresh. Automatic refresh can be set to 2, 5, 10, 30, or 60 seconds, or disabled with **Manual**.
 
-<img src="docs/screenshot.png" alt="Index DDL Monitor in SSMS, showing a rebuild of a clustered primary key at 51%">
+<img src="docs/demo.gif" alt="Index DDL Monitor in SSMS, following an online rebuild of a clustered primary key as its progress, elapsed and remaining time update">
 
 ## Columns
 
