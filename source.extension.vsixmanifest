@@ -2,7 +2,7 @@
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
     <Identity Id="IndexDDLMonitor.9C9C0470-5B0A-4E0E-A334-A63258800678" Version="1.0" Language="en-US" Publisher="Yoni Sade" />
-    <DisplayName>SQL Server Index DDL Monitor</DisplayName>
+    <DisplayName>SSMS Index DDL Monitor</DisplayName>
     <Description xml:space="preserve">Live monitoring of SQL Server index builds, rebuilds and reorganizes.</Description>
     <License>LICENSE.txt</License>
     <Icon>Resources\IndexDDLMonitor128.png</Icon>

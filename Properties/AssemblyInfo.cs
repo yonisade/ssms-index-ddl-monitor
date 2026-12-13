@@ -7,10 +7,10 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("SQL Server Index DDL Monitor")]
+[assembly: AssemblyTitle("SSMS Index DDL Monitor")]
 [assembly: AssemblyDescription("Live SQL Server index operation monitoring tool window for SSMS.")]
 [assembly: AssemblyCompany("Yoni Sade")]
-[assembly: AssemblyProduct("SQL Server Index DDL Monitor")]
+[assembly: AssemblyProduct("SSMS Index DDL Monitor")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Yoni Sade")]
 [assembly: ComVisible(false)]
 [assembly: Guid("9C9C0470-5B0A-4E0E-A334-A63258800678")]

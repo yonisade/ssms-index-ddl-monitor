@@ -27,7 +27,7 @@ namespace IndexDDLMonitor
 {
     public partial class IndexMonitorWindowControl : UserControl
     {
-        private const string ApplicationName = "SQL Server Index DDL Monitor";
+        private const string ApplicationName = "SSMS Index DDL Monitor";
 
         // One row per index build. Query profiles hold one row per thread per plan operator, so they are
         // aggregated per node_id. Steps are counted leaf first (highest node_id first); the current step is

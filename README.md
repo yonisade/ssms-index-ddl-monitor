@@ -1,4 +1,4 @@
-# <img src="Resources/IndexDDLMonitor64.png" width="64" height="64" alt="" align="absmiddle"> SQL Server Index DDL Monitor
+# <img src="Resources/IndexDDLMonitor64.png" width="64" height="64" alt="" align="absmiddle"> SSMS Index DDL Monitor
 
 Author: [Yoni Sade](https://linkedin.com/in/yonisade)
 
