@@ -32,7 +32,8 @@ namespace IndexDDLMonitor
     [InstalledProductRegistration("Index DDL Monitor", "Monitor active SQL Server index operations. Created by Yoni Sade.", ExtensionInfo.Version)]
     [ProvideMenuResource("Menus.ctmenu", 2)]
     [ProvideAutoLoad(UIContextGuids80.NoSolution, PackageAutoLoadFlags.BackgroundLoad)]
-    [ProvideToolWindow(typeof(IndexMonitorWindow))]
+    // On first open (before the user moves it), dock the window across the top of the editors rather than floating.
+    [ProvideToolWindow(typeof(IndexMonitorWindow), Style = VsDockStyle.Linked, Window = Microsoft.VisualStudio.VSConstants.WellKnownWindowReferences.DocumentWell, Orientation = ToolWindowOrientation.Top)]
     [Guid(PackageGuidString)]
     public sealed class IndexMonitorPackage : AsyncPackage
     {
