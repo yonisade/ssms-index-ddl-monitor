@@ -20,6 +20,9 @@ namespace IndexDDLMonitor
         /// <summary>The extension version; keep in step with Identity/@Version in source.extension.vsixmanifest.</summary>
         public const string Version = "1.0";
 
+        /// <summary>The extension's ID; keep in step with Identity/@Id in source.extension.vsixmanifest.</summary>
+        public const string Id = "IndexDDLMonitor.9C9C0470-5B0A-4E0E-A334-A63258800678";
+
         public const string Author = "Yoni Sade";
 
         public const string AuthorUrl = "https://linkedin.com/in/yonisade";

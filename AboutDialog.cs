@@ -76,20 +76,79 @@ namespace IndexDDLMonitor
             documents.Inlines.Add(FileLink("Additional terms", "ADDITIONAL_TERMS.txt"));
             panel.Children.Add(documents);
 
+            var uninstall = new Button
+            {
+                Content = "Uninstall...",
+                MinWidth = 80,
+                Padding = new Thickness(8, 2, 8, 2),
+                ToolTip = "Remove Index DDL Monitor from SSMS",
+            };
+            uninstall.Click += OnUninstallClicked;
+
             var ok = new Button
             {
                 Content = "OK",
                 MinWidth = 80,
                 Padding = new Thickness(8, 2, 8, 2),
-                Margin = new Thickness(0, 18, 0, 0),
-                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(8, 0, 0, 0),
                 IsDefault = true,
                 IsCancel = true,
             };
             ok.Click += (s, e) => Close();
-            panel.Children.Add(ok);
+
+            var buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 18, 0, 0),
+            };
+            buttons.Children.Add(uninstall);
+            buttons.Children.Add(ok);
+            panel.Children.Add(buttons);
 
             Content = panel;
+        }
+
+        /// <summary>
+        /// Hands the uninstall to SSMS's own VSIX Installer (SSMS 22 has no extension manager). The installer asks
+        /// to close SSMS and removes the extension once it has.
+        /// </summary>
+        private void OnUninstallClicked(object sender, RoutedEventArgs e)
+        {
+            var installer = Path.Combine(
+                Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) ?? string.Empty,
+                "VSIXInstaller.exe");
+            var arguments = "/uninstall:" + ExtensionInfo.Id;
+
+            if (!File.Exists(installer))
+            {
+                MessageBox.Show(
+                    "Could not find the VSIX Installer next to SSMS. To uninstall, close SSMS and run:\n\n" +
+                    "VSIXInstaller.exe " + arguments,
+                    "Index DDL Monitor");
+                return;
+            }
+
+            var answer = MessageBox.Show(
+                "Uninstall Index DDL Monitor?\n\nThe VSIX Installer will open. It asks you to close SSMS, then removes the extension.",
+                "Uninstall Index DDL Monitor",
+                MessageBoxButton.OKCancel,
+                MessageBoxImage.Question,
+                MessageBoxResult.Cancel);
+            if (answer != MessageBoxResult.OK)
+            {
+                return;
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(installer, arguments) { UseShellExecute = false });
+                Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not start the VSIX Installer: " + ex.Message, "Index DDL Monitor");
+            }
         }
 
         private static TextBlock Paragraph(string text, double topMargin)
