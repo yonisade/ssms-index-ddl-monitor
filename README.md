@@ -6,7 +6,34 @@ Developed with the help of [Claude Code](https://claude.com/claude-code), Anthro
 
 This SSMS tool window monitors active index builds, rebuilds and reorganizes (`CREATE INDEX`, `ALTER INDEX ... REBUILD` / `REORGANIZE`, and `ALTER TABLE` statements that add or rebuild indexes). Open it from **Tools > Index DDL Monitor**. It has no connection form of its own: it monitors every SQL Server instance you are connected to in **Object Explorer**, using the same sign-in, and picks up connections you add or close on the next refresh. Automatic refresh can be set to 2, 5, 10, 30, or 60 seconds, or disabled with **Manual**.
 
+## Columns
+
+Each row is one running index operation. The columns are:
+
+| Group | Columns |
+| --- | --- |
+| Where | Server, Database, Table Name, Index Name |
+| What | Operation (Create, Recreate, Rebuild, Rebuild Table, Reorganize, Resume, Add Primary Key, Add Unique Constraint, Add Index), Index Type |
+| Progress | Progress bar, Started, Elapsed, Remaining, Estimated End |
+| Options | Online, Resumable, Partition, Options (`SORT_IN_TEMPDB`, `MAXDOP`, `FILLFACTOR`, `DATA_COMPRESSION` and other `WITH` options found in the statement) |
+| Work | Current Step, Rows Processed, Estimated Rows, Log Used (transaction log used by the operation so far), DOP |
+| Locks | Blocking (Yes when it blocks other sessions), Blocked (Yes when other sessions block it); hover for the session details |
+| Plan | Opens the session's live plan in a tab that updates at the refresh interval |
+| Session | SPID, Login, Host Name, Application, Running Statement |
+
+Online and Resumable take the database's `ELEVATE_ONLINE` and `ELEVATE_RESUMABLE` settings into account when the statement doesn't set them; hover over the value to see why.
+
+**Header menu:** right-click any column header to show or hide columns, or to bring them all back with **Show All Columns**. **Freeze First Columns** keeps Server, Database, Table Name and Index Name in view while you scroll right, which helps on smaller screens. Both choices are remembered.
+
+**Column widths:** drag a header edge to resize a column, down to the width of its header text. Widths you set are kept across refreshes.
+
+**Row menu:** right-click a row to open the session in **Activity Monitor**, or to copy a cell, the row, or the row with headers.
+
+## Requirements
+
 The login needs permission to read the server monitoring DMVs: `VIEW SERVER STATE` on SQL Server 2019 and earlier, or `VIEW SERVER PERFORMANCE STATE` on SQL Server 2022 and later. Row counts and operator progress also require lightweight query profiling to be emitting profile rows; the window warns when profile data is unavailable.
+
+## Building
 
 The extension compiles against SSMS's own assemblies (`SqlWorkbench.Interfaces`, `Microsoft.SqlServer.ConnectionInfo`, `Microsoft.Data.SqlClient`) and does not ship them. By default they are read from the SSMS 22 install folder; pass `/p:SsmsIdeDir=<path to Common7\IDE\>` for another location.
 
