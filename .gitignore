@@ -1,0 +1,5 @@
+bin/
+obj/
+/extension.vsixmanifest
+.vs/
+*.user

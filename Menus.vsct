@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Index DDL Monitor. Copyright (C) 2026 Yoni Sade. SPDX-License-Identifier: GPL-3.0-only (with additional terms; see LICENSE.txt and ADDITIONAL_TERMS.txt). -->
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Commands package="guidIndexDDLMonitorPackage">
+    <Groups>
+      <Group guid="guidIndexDDLMonitorCommandSet" id="IndexMonitorGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+    </Groups>
+    <Buttons>
+      <Button guid="guidIndexDDLMonitorCommandSet" id="ShowIndexMonitor" priority="0x0100" type="Button">
+        <Parent guid="guidIndexDDLMonitorCommandSet" id="IndexMonitorGroup" />
+        <Icon guid="guidIndexDDLMonitorImages" id="MonitorIcon" />
+        <Strings>
+          <ButtonText>Index DDL Monitor</ButtonText>
+        </Strings>
+      </Button>
+    </Buttons>
+    <Bitmaps>
+      <Bitmap guid="guidIndexDDLMonitorImages" href="Resources\IndexDDLMonitor16.png" usedList="MonitorIcon" />
+    </Bitmaps>
+  </Commands>
+  <Symbols>
+    <GuidSymbol name="guidIndexDDLMonitorPackage" value="{0D3E5D02-5570-445F-A490-45E462319748}" />
+    <GuidSymbol name="guidIndexDDLMonitorCommandSet" value="{87A6204C-9C3D-45BA-9F4F-4162C4E0E05F}">
+      <IDSymbol name="IndexMonitorGroup" value="0x1020" />
+      <IDSymbol name="ShowIndexMonitor" value="0x0100" />
+    </GuidSymbol>
+    <GuidSymbol name="guidIndexDDLMonitorImages" value="{3F665090-15D7-4D98-9CA5-C1FC4EC7BA0C}">
+      <IDSymbol name="MonitorIcon" value="1" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

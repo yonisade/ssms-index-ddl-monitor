@@ -1,0 +1,21 @@
+Index DDL Monitor
+Copyright (C) 2026 Yoni Sade
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License version 3, as published by the
+Free Software Foundation (see LICENSE.txt), with the additional terms below.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Additional terms under section 7 of the GNU General Public License version 3:
+
+(b) Author attribution. Every copy and every modified version must preserve
+    the author attribution "Created by Yoni Sade" in the program's About
+    dialog or, if it has none, in an equivalent place in the user interface
+    that shows product or legal information.
+
+(c) Origin. Modified versions must be clearly marked as changed from the
+    original, and must not be presented as the original Index DDL Monitor or
+    as made or endorsed by Yoni Sade.
