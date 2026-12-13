@@ -46,6 +46,10 @@
       <HintPath>$(SsmsIdeDir)Microsoft.SqlServer.RegSvrEnum.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Microsoft.VisualStudio.Shell.ViewManager">
+      <HintPath>$(SsmsIdeDir)Microsoft.VisualStudio.Shell.ViewManager.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Microsoft.Data.SqlClient">
       <HintPath>$(SsmsIdeDir)Microsoft.Data.SqlClient.dll</HintPath>
       <Private>false</Private>

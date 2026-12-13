@@ -70,6 +70,7 @@ namespace IndexDDLMonitor
             }
 
             ErrorHandler.ThrowOnFailure(((IVsWindowFrame)window.Frame).Show());
+            WindowPlacement.DockFullWidthOnce(this, typeof(IndexMonitorWindow).GUID);
         }
     }
 }
