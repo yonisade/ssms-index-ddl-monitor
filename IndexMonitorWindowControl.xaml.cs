@@ -1338,9 +1338,11 @@ ORDER BY i.index_id;");
                 }
                 catch
                 {
-                    // Locked (an offline rebuild locks the metadata for about a second as it starts) or not visible:
-                    // the Index Type stays empty for now and is looked up again on the next refresh.
-                    metadata.Retry = true;
+                    // Locked: an offline rebuild of a clustered index locks the table's metadata until it finishes.
+                    // The operation's own plan names the index and its kind without taking locks; if that fails too,
+                    // look again on the next refresh.
+                    metadata.IndexType = ReadIndexKindFromPlan(connection, operation, tableRebuild);
+                    metadata.Retry = string.IsNullOrEmpty(metadata.IndexType);
                 }
             }
 
@@ -1373,6 +1375,80 @@ WHERE c.name IN (N'ELEVATE_ONLINE', N'ELEVATE_RESUMABLE');");
             }
 
             return metadata;
+        }
+
+        /// <summary>
+        /// Reads the index kind (Clustered, Nonclustered, Heap, Columnstore...) from the running operation's plan,
+        /// which SQL Server serves without locks. The plan doesn't say whether the index is unique.
+        /// </summary>
+        private static string ReadIndexKindFromPlan(ServerConnection connection, IndexOperation operation, bool tableRebuild)
+        {
+            try
+            {
+                // The live plan (SQL Server 2016 SP1 and later) is there even when the plan isn't cached.
+                var spid = operation.Spid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var planXml = ReadPlanXml(connection, "SELECT CONVERT(nvarchar(max), x.query_plan) AS PlanXml FROM sys.dm_exec_query_statistics_xml(" + spid + ") AS x;")
+                    ?? ReadPlanXml(connection, "SELECT CONVERT(nvarchar(max), p.query_plan) AS PlanXml FROM sys.dm_exec_requests AS r CROSS APPLY sys.dm_exec_query_plan(r.plan_handle) AS p WHERE r.session_id = " + spid + ";");
+                if (planXml == null)
+                {
+                    return string.Empty;
+                }
+
+                var plan = System.Xml.Linq.XDocument.Parse(planXml);
+                var index = QuoteName(operation.IndexName);
+                var table = QuoteName(operation.TableName.Split('.').Last());
+                var target = plan.Descendants()
+                    .Where(element => element.Name.LocalName == "Object")
+                    .Select(element => new
+                    {
+                        Table = (string)element.Attribute("Table"),
+                        Index = (string)element.Attribute("Index"),
+                        Kind = (string)element.Attribute("IndexKind"),
+                        Storage = (string)element.Attribute("Storage"),
+                    })
+                    .FirstOrDefault(element => !string.IsNullOrEmpty(element.Kind) && (tableRebuild
+                        ? string.Equals(element.Table, table, StringComparison.OrdinalIgnoreCase) && (element.Kind == "Clustered" || element.Kind == "Heap")
+                        : string.Equals(element.Index, index, StringComparison.OrdinalIgnoreCase)));
+                if (target == null)
+                {
+                    return string.Empty;
+                }
+
+                string kind;
+                switch (target.Kind)
+                {
+                    case "NonClustered": kind = "Nonclustered"; break;
+                    case "NonClusteredHash": kind = "Nonclustered Hash"; break;
+                    case "ViewClustered": kind = "Clustered"; break;
+                    case "ViewNonClustered": kind = "Nonclustered"; break;
+                    case "PrimaryXML":
+                    case "SecondaryXML":
+                    case "SelectiveXML":
+                    case "SecondarySelectiveXML": kind = "XML"; break;
+                    default: kind = target.Kind; break;
+                }
+
+                return string.Equals(target.Storage, "ColumnStore", StringComparison.OrdinalIgnoreCase) ? kind + " Columnstore" : kind;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string ReadPlanXml(ServerConnection connection, string query)
+        {
+            try
+            {
+                var data = connection.ExecuteWithResults(query);
+                return data.Tables.Count > 0 && data.Tables[0].Rows.Count > 0 && !data.Tables[0].Rows[0].IsNull("PlanXml")
+                    ? (string)data.Tables[0].Rows[0]["PlanXml"]
+                    : null;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static string QuoteName(string name)
