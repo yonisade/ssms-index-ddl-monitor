@@ -90,18 +90,15 @@ namespace IndexDDLMonitor
                 Content = "OK",
                 MinWidth = 80,
                 Padding = new Thickness(8, 2, 8, 2),
-                Margin = new Thickness(8, 0, 0, 0),
                 IsDefault = true,
                 IsCancel = true,
             };
             ok.Click += (s, e) => Close();
 
-            var buttons = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(0, 18, 0, 0),
-            };
+            // Uninstall at the bottom left, OK at the bottom right.
+            var buttons = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 18, 0, 0) };
+            DockPanel.SetDock(uninstall, Dock.Left);
+            DockPanel.SetDock(ok, Dock.Right);
             buttons.Children.Add(uninstall);
             buttons.Children.Add(ok);
             panel.Children.Add(buttons);
