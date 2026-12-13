@@ -168,6 +168,7 @@
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
                             <Setter Property="HorizontalAlignment" Value="Right" />
+                            <Setter Property="Margin" Value="0,0,6,0" />
                             <Setter Property="ToolTip" Value="Transaction log written by this operation in its database so far" />
                         </Style>
                     </DataGridTextColumn.ElementStyle>
