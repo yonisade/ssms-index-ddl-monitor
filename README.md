@@ -33,6 +33,8 @@ Online and Resumable take the database's `ELEVATE_ONLINE` and `ELEVATE_RESUMABLE
 
 ## Requirements
 
+**SSMS 22** (tested). SSMS 21 may also work, as it uses the same shell, but it hasn't been tested there. SSMS 20 and earlier aren't supported.
+
 The login needs permission to read the server monitoring DMVs: `VIEW SERVER STATE` on SQL Server 2019 and earlier, or `VIEW SERVER PERFORMANCE STATE` on SQL Server 2022 and later. Row counts and operator progress also require lightweight query profiling to be emitting profile rows; the window warns when profile data is unavailable.
 
 ## Building
