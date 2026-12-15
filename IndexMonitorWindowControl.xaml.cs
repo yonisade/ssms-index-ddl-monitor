@@ -31,7 +31,8 @@ namespace IndexDDLMonitor
 
         // One row per index build. Query profiles hold one row per thread per plan operator, so they are
         // aggregated per node_id. Steps are counted leaf first (highest node_id first); the current step is
-        // the deepest operator that has not closed yet. Progress comes from the deepest operator (the scan).
+        // the deepest operator that has not closed yet. Progress comes from the deepest operator (the scan),
+        // and, when the plan sorts, half from the scan and half from the sort's output.
         private const string MonitoringQuery = @"
 SELECT
     r.session_id AS SPID,
@@ -45,7 +46,14 @@ SELECT
     steps.step_count AS StepCount,
     leaf.row_count AS RowsProcessed,
     leaf.estimate_row_count AS EstimatedTotalRows,
+    -- A plan with a Sort works in two halves: the scan reads every row into the sort, then the sort hands them in
+    -- order to the index insert (whose own row count stays 0). Count each half as 50% so a finished scan doesn't
+    -- show 100% while the sort and the write are still ahead.
     CASE
+        WHEN leaf.estimate_row_count > 0 AND srt.estimate_row_count > 0 AND srt.node_id <> leaf.node_id
+            THEN 50.0 * (
+                CASE WHEN leaf.row_count >= leaf.estimate_row_count THEN 1.0 ELSE CONVERT(float, leaf.row_count) / leaf.estimate_row_count END
+              + CASE WHEN srt.row_count >= srt.estimate_row_count THEN 1.0 ELSE CONVERT(float, srt.row_count) / srt.estimate_row_count END)
         WHEN leaf.estimate_row_count > 0
             THEN CONVERT(float, leaf.row_count) * 100.0 / leaf.estimate_row_count
         ELSE r.percent_complete
@@ -97,6 +105,20 @@ OUTER APPLY
     GROUP BY p.node_id
     ORDER BY p.node_id DESC
 ) AS leaf
+OUTER APPLY
+(
+    -- The sort nearest the index insert; its row count is the rows already handed on to be written.
+    SELECT TOP (1)
+        p.node_id,
+        SUM(p.row_count) AS row_count,
+        SUM(p.estimate_row_count) AS estimate_row_count
+    FROM sys.dm_exec_query_profiles AS p
+    WHERE p.session_id = r.session_id
+      AND p.request_id = r.request_id
+      AND p.physical_operator_name = N'Sort'
+    GROUP BY p.node_id
+    ORDER BY p.node_id
+) AS srt
 OUTER APPLY
 (
     SELECT TOP (1)
@@ -1227,32 +1249,40 @@ ORDER BY r.start_time;";
                 return;
             }
 
-            try
+            // Names come from the database's catalog views read uncommitted, not OBJECT_NAME()/OBJECT_SCHEMA_NAME():
+            // those wait for the schema-modification lock that ALTER TABLE ... ADD PRIMARY KEY and offline rebuilds
+            // hold for the whole operation, which would block the monitor (and show it as a blocked session).
+            foreach (var group in pending.Where(operation => !string.IsNullOrEmpty(operation.DatabaseName)).GroupBy(operation => operation.DatabaseName))
             {
-                var spids = string.Join(", ", pending.Select(operation => operation.Spid.ToString(System.Globalization.CultureInfo.InvariantCulture)).Distinct());
-                var data = connection.ExecuteWithResults(@"
-SELECT DISTINCT l.request_session_id AS Spid,
-    OBJECT_SCHEMA_NAME(l.resource_associated_entity_id, l.resource_database_id)
-        + N'.' + OBJECT_NAME(l.resource_associated_entity_id, l.resource_database_id) AS ObjectName
+                try
+                {
+                    var database = QuoteName(group.Key);
+                    var spids = string.Join(", ", group.Select(operation => operation.Spid.ToString(System.Globalization.CultureInfo.InvariantCulture)).Distinct());
+                    var data = connection.ExecuteWithResults(@"SET LOCK_TIMEOUT 1000; SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+SELECT DISTINCT l.request_session_id AS Spid, s.name + N'.' + o.name AS ObjectName
 FROM sys.dm_tran_locks AS l
+JOIN " + database + @".sys.objects AS o ON o.object_id = l.resource_associated_entity_id
+JOIN " + database + @".sys.schemas AS s ON s.schema_id = o.schema_id
 WHERE l.resource_type = 'OBJECT'
+    AND l.resource_database_id = DB_ID(N'" + group.Key.Replace("'", "''") + @"')
     AND l.request_session_id IN (" + spids + ");");
-                if (data.Tables.Count == 0)
-                {
-                    return;
-                }
+                    if (data.Tables.Count == 0)
+                    {
+                        continue;
+                    }
 
-                foreach (var operation in pending)
-                {
-                    var locked = string.Join("|", data.Tables[0].Rows.Cast<DataRow>()
-                        .Where(row => Convert.ToInt32(row["Spid"]) == operation.Spid && !row.IsNull("ObjectName"))
-                        .Select(row => (string)row["ObjectName"]));
-                    operation.TableName = GetTableName(operation.RunningStatementFull, locked);
+                    foreach (var operation in group)
+                    {
+                        var locked = string.Join("|", data.Tables[0].Rows.Cast<DataRow>()
+                            .Where(row => Convert.ToInt32(row["Spid"]) == operation.Spid && !row.IsNull("ObjectName"))
+                            .Select(row => (string)row["ObjectName"]));
+                        operation.TableName = GetTableName(operation.RunningStatementFull, locked);
+                    }
                 }
-            }
-            catch
-            {
-                // The table name without its schema is still shown.
+                catch
+                {
+                    // The table name without its schema is still shown.
+                }
             }
         }
 
